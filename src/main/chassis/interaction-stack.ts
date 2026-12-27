@@ -69,6 +69,8 @@ function createPrimitivesHost(host: ChassisHost, ledger: ActionLedger): Primitiv
     resolveSealedToken: (token) => resolveSealedToken(activeWebContents(host), token),
     clickMark: (id) => host.marks.clickMark(id),
     typeMark: (id, text, opts) => host.marks.typeMark(id, text, opts),
+    selectMark: (id, value) => host.marks.selectMark(id, value),
+    scrollBy: (deltaY) => host.input.scrollPage(deltaY >= 0 ? 'down' : 'up', Math.abs(deltaY)),
     clickElement: (selector, coords) => host.input.clickElement(selector, coords),
     typeText: (text, selector, opts) => host.input.typeText(text, selector, opts),
     findSealed: (opts) => host.marks.findSealed(opts),

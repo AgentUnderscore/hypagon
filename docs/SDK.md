@@ -309,6 +309,7 @@ Common options:
 | `windowFocused` | optional focus probe |
 | `detectSensitiveGate` | optional age/captcha policy hook |
 | `guardPageRead` / `precheckPageRead` | optional JEV hard funnel |
+| `selectMark` / `scrollBy` | native `<select>` choice and page wheel delta (used by `driveTask`) |
 | `findSealed` / `resolveSealedToken` | optional sealed discovery; the stealth host supplies both |
 | `recordTransition` | optional audit hook |
 
@@ -342,6 +343,8 @@ Rules:
 - Refs are mark ids. Resolve a fresh ref after a navigation or a large DOM change; a stale ref raises
   `STALE_REF`.
 - `act` accepts a mark id, a CSS selector, or coordinates. One action tool, three address modes.
+  Actions are `click`, `type`, `hover`, `press`, `focus`, `select` (mark + `value`) and `scroll`
+  (`deltaY`). `observe(as: 'components')` includes `options` for marked native `<select>` controls.
 - `waitFor` is the readiness gate. Prefer it over sleeps.
 - `observe({ as: 'markdown', budget: 0 })` returns the whole construct; the default is paged.
 - `observe({ as: 'som' })` injects badges; call `act` with those ids.
@@ -517,10 +520,17 @@ const result = await driveTask(
 if (result.status === 'human_required') showHandOff(result.gate);
 ```
 
-`driveTask` is plumbing, not policy. It never generates text: a typed value must be supplied, or it
-stops with `needs_input`. It stops on `done`, `blocked`, a gate, exhausted candidates, a failed
-action, a missing value or the step cap. The host supplies the guarded decision call; the SDK does
-not ship a model client.
+`driveTask` is plumbing, not policy. A typed value comes from `values`, or from the optional
+`generateText(request)` port; without either it stops with `needs_input`. It stops on `done`,
+`blocked`, a gate, exhausted candidates, a failed action, a missing value or the step cap. The host
+supplies the guarded decision call; the SDK does not ship a model client.
+
+The loop also offers `select` (native `<select>` options as `id:optionIndex`), `scroll_up`,
+`scroll_down` and `wait`, validates operation/target answers against the offered heads, retries
+`STALE_REF` / `NO_TARGET` up to `maxStaleRetries` (default 2), and reuses a generated field value
+across a stale retry when the helper input is unchanged. Each decision request carries the
+questions, the indexed `elements` list and recent `history`; the state block labels page text as
+untrusted data and includes recent actions.
 
 ---
 

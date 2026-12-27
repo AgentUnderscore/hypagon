@@ -30,9 +30,27 @@ browser package's public contracts.
 
 ## Drive
 
-`driveTask(primitives, options, decide)` runs observe → decide → act. The host
+`driveTask(primitives, options, decide)` runs observe -> decide -> act. The host
 supplies the guarded decision call; the loop stops on done, blocked, a gate,
 exhausted candidates, a failed action, a missing typed value or the step cap.
+
+- **Action space:** one operation choice (`click`, `type_text`, `select`,
+  `scroll_up`, `scroll_down`, `wait`, `done`, `blocked`) plus speculative target
+  heads only for the affordances the page offers (`click_target`,
+  `type_text_target`, `select_target`). Native `<select>` choices are offered as
+  `id:optionIndex`. The request also carries an indexed `elements` list and
+  recent `history` for structured deciders.
+- **Typed values:** a `type_text` step uses `options.values` first. If no value
+  was supplied, the optional `options.generateText` port can fill it from the
+  goal, field facts, page text and recent history. Without either, the run stops
+  with `needs_input`. A generated value survives a stale-page retry while the
+  helper input is unchanged.
+- **Stale recovery:** `STALE_REF` and `NO_TARGET` re-observe and re-decide up to
+  `options.maxStaleRetries` (default 2) instead of ending the run.
+- **Validation and latency:** operation and target answers are checked against
+  the offered heads before acting, the state block carries recent actions and
+  labels page text as untrusted data, and settling uses short bounded waits
+  instead of a fixed long sleep.
 
 ## Status
 

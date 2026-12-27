@@ -170,6 +170,24 @@ const MARK_SCAN_SETUP = `
           return out;
         };
 
+        // Native <select> choices: offered to decision heads so SELECT is a real
+        // operation instead of a guessed click sequence. Bounded for token size.
+        const optionsOf = (el) => {
+          if (el.tagName.toLowerCase() !== 'select' || !el.options) return undefined;
+          const out = [];
+          for (let i = 0; i < el.options.length && out.length < 60; i++) {
+            const o = el.options[i];
+            out.push({
+              index: i + 1,
+              label: clean(o.label || o.textContent || o.value || ''),
+              value: String(o.value ?? ''),
+              selected: o.selected === true,
+              disabled: o.disabled === true || Boolean(o.parentElement && o.parentElement.disabled),
+            });
+          }
+          return out.length ? out : undefined;
+        };
+
         // Nearest landmark, composed (so a control inside a shadow-rooted <form> or
         // dialog lands in the right group instead of "page").
         const LANDMARK = 'header, nav, main, aside, footer, form, dialog, [role="banner"], [role="navigation"], [role="main"], [role="complementary"], [role="contentinfo"], [role="dialog"], [role="alertdialog"], [role="search"], [role="form"], [role="region"]';
@@ -366,6 +384,7 @@ const MARK_SCAN_PAINT = `        // 4. Stable assignment: Reserve numbers for st
           const state = stateOf(el);
           const value = valueOf(el);
           const actions = actionsOf(el);
+          const options = optionsOf(el);
           const { region, regionName } = regionOf(el);
           const disabled = state.split(',').includes('disabled');
 
@@ -419,6 +438,7 @@ const MARK_SCAN_PAINT = `        // 4. Stable assignment: Reserve numbers for st
             state: state || undefined,
             value,
             actions,
+            ...(options ? { options } : {}),
             region,
             regionName,
             rect: {

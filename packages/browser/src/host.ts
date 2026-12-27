@@ -32,7 +32,7 @@ import { attachFrameControls } from './frames/inventory.ts';
 import { resolveFrameMark } from './frames/frame-marks.ts';
 import { evaluateInFrames } from './frames/frame-eval.ts';
 import { NetworkInterceptor } from './network/network-interceptor.ts';
-import { targetBoxScript, focusControlScript, type TargetBox } from './primitives/dom-targeting.ts';
+import { targetBoxScript, focusControlScript, selectOptionScript, type TargetBox } from './primitives/dom-targeting.ts';
 import { Primitives } from './primitives/primitives.ts';
 
 /** When to use: a host that already has a humanised driver — the act primitives. */
@@ -220,6 +220,38 @@ export function createBrowserHost(options: BrowserHostOptions): PrimitivesHost {
       await input.typeText(target, text);
       bump();
       return `Typed ${text.length} character(s) into #${id} <${hit.mark.tag}>`;
+    },
+    selectMark: async (id, value) => {
+      const hit = await markTarget(id);
+      const result = await target.evaluate<{ ok?: boolean; code?: string; message?: string; label?: string }>(
+        selectOptionScript({ markId: id }, value),
+      );
+      if (!result?.ok) {
+        const code = result?.code === 'STALE_REF' ? 'STALE_REF' : 'NO_TARGET';
+        throw new PrimitiveError(code, result?.message || `Could not select "${value}" on mark #${id}.`, { markId: id });
+      }
+      bump();
+      return `Selected "${result.label || value}" on #${id} <${hit.mark.tag}>`;
+    },
+    scrollBy: async (deltaY) => {
+      const delta = Number(deltaY);
+      if (!Number.isFinite(delta) || delta === 0) {
+        throw new PrimitiveError('BAD_REQUEST', 'scrollBy needs a non-zero numeric deltaY.');
+      }
+      const viewport = await target
+        .evaluate<{ w?: number; h?: number }>('({ w: window.innerWidth || 1280, h: window.innerHeight || 800 })')
+        .catch(() => ({ w: 1280, h: 800 }));
+      const x = Math.round((viewport?.w || 1280) / 2);
+      const y = Math.round((viewport?.h || 800) / 2);
+      await target.sendCommand('Input.dispatchMouseEvent', {
+        type: 'mouseWheel',
+        x,
+        y,
+        deltaX: 0,
+        deltaY: delta,
+      });
+      bump();
+      return `Scrolled ${delta > 0 ? 'down' : 'up'} ${Math.abs(delta)}px`;
     },
 
     clickElement,

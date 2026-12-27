@@ -181,6 +181,67 @@ test('act without an input driver reports NOT_SUPPORTED', async () => {
   );
 });
 
+test('observe(components) includes select options and act(select/scroll) drives them', async () => {
+  const SELECT_MARK = {
+    id: 1,
+    tag: 'SELECT',
+    text: 'Cabin',
+    value: 'Economy',
+    actions: ['type', 'select', 'click'],
+    options: [
+      { index: 1, label: 'Economy', value: 'eco', selected: true },
+      { index: 2, label: 'Business', value: 'biz' },
+    ],
+    rect: { x: 10, y: 20, width: 80, height: 20 },
+    center: { x: 50, y: 30 },
+  };
+  const commands: Array<{ method: string; params: any }> = [];
+  const scripts: string[] = [];
+  const target = {
+    id: 'select-test',
+    kind: 'chrome-cdp',
+    url: () => 'https://example.test/',
+    onCdpEvent: () => () => undefined,
+    sendCommand: async (method: string, params: any) => {
+      commands.push({ method, params });
+      return {};
+    },
+    evaluate: async (script: string) => {
+      scripts.push(script);
+      if (script === 'document.title') return 'Example';
+      if (script.includes('newStaticAnchors')) return { marks: [SELECT_MARK], newStaticAnchors: {} };
+      if (script.includes('const select =')) return { ok: true, tag: 'select', label: 'Business', value: 'biz' };
+      if (script.includes('data-mark-id="1"')) {
+        return { x: 50, y: 30, covered: false, tag: 'SELECT', name: 'Cabin', rect: SELECT_MARK.rect, vw: 1280, vh: 800 };
+      }
+      if (script.includes('window.innerWidth')) return { w: 1280, h: 800 };
+      return null;
+    },
+  } as unknown as BrowserTarget;
+  const { primitives } = createBrowserTools({ target, network: false });
+
+  const view = await primitives.observe({ as: 'components' });
+  assert.deepEqual(view.components[0]?.options, SELECT_MARK.options);
+
+  const selected = await primitives.act({ markId: 1, action: 'select', value: 'biz' });
+  assert.equal(selected.ok, true);
+  assert.equal(selected.action, 'select');
+  assert.ok(scripts.some((script) => script.includes('dispatchEvent(new Event(\'change\'')));
+
+  await assert.rejects(
+    () => primitives.act({ markId: 1, action: 'select' }),
+    (error: any) => error.code === 'BAD_REQUEST',
+  );
+
+  const scrolled = await primitives.act({ action: 'scroll', deltaY: 560 });
+  assert.equal(scrolled.ok, true);
+  assert.equal(scrolled.action, 'scroll');
+  assert.equal(scrolled.address, 'page');
+  const wheel = commands.find((call) => call.method === 'Input.dispatchMouseEvent');
+  assert.equal(wheel?.params?.type, 'mouseWheel');
+  assert.equal(wheel?.params?.deltaY, 560);
+});
+
 test('state and AX snapshot are available to a target-only host', async () => {
   const { target } = fakeTarget();
   const host = createBrowserHost({ target, network: false });
