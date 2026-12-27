@@ -10,8 +10,8 @@ Use this skill when an MCP client has the `hb-browser` server available.
 Install:
 
 ```bash
-hermes skills install https://raw.githubusercontent.com/hyperbolictonic/hypagon/main/skills/hb-browser/SKILL.md
-npx skills add hyperbolictonic/hypagon --skill hb-browser
+hermes skills install https://raw.githubusercontent.com/AgentUnderscore/hypagon/main/skills/hb-browser/SKILL.md
+npx skills add AgentUnderscore/hypagon --skill hb-browser
 ```
 
 The app must be running. The MCP server talks to the local bridge at
