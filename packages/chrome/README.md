@@ -94,3 +94,7 @@ the scheme; `https://*.example.org:8443` carries the port too.
 
 `BrowserTarget` is the switch seam: the Electron host uses `ElectronTarget`, a
 headless host uses this package, and the SDK above them does not change.
+
+## Status
+
+`0.1.0`, first published on npm. The package builds to `dist` with `.d.ts` declarations.

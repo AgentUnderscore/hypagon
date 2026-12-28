@@ -42,6 +42,8 @@ jobs:
         run: npm run typecheck:browser
       - name: Electron package types
         run: npm run typecheck:electron
+      - name: Chrome package types
+        run: npm run typecheck:chrome
       - name: Stealth package types
         run: npm run typecheck:stealth
       - name: Research package types

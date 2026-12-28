@@ -51,6 +51,7 @@ logic to Electron, state and UI, but the domain logic itself is a package import
 | `packages/cloudflared-tunnel` | ✅ drop-in | Tunnel orchestration |
 | `packages/browser` | ✅ drop-in over a `BrowserTarget` | Python-free page model; no Electron |
 | `packages/electron` | ✅ adapter | `ElectronTarget` over `WebContents` |
+| `packages/chrome` | ✅ adapter | raw Chrome CDP `BrowserTarget`, launch/attach, CDP policy |
 | `packages/stealth` | ✅ drop-in over a target | humanised input, sealed discovery, shield |
 | `packages/research` | ✅ over injected ports | search, crawl, researcher, anchors |
 | `packages/agent` | ✅ over injected ports | JEV, sensitive gate, `driveTask` |
@@ -304,6 +305,7 @@ profile, not by folder, so a consumer installs only what their host can run.
 | `hypagon-agent` | decide, drive, JEV | browser |
 | `hypagon-memory` | Cortex/LanceDB, anchor store | native dependencies |
 | `hypagon-electron` | `ElectronTarget`, detached-view reader, HIL adapter | peer `electron` |
+| `hypagon-chrome` | raw Chrome CDP `BrowserTarget`, launch/attach/discover, governed CDP policy | browser |
 | `hypagon-mcp` | Not planned for now: the app keeps its bridge tool catalog, and `anyapi-to-mcp` already covers REST/API wrappers | browser/research (if ever needed) |
 
 Ports every feature depends on: `BrowserTarget`, `PageReader`/`Fetcher`, `MemoryStore`,
@@ -404,10 +406,11 @@ catalog, `anyapi-to-mcp` already covers REST/API wrappers, and another host can 
 SDK directly or expose its own small tool surface. Add `hypagon-mcp` only if a real consumer needs a
 generated MCP catalog over an HTTP facade.
 
-### Current status (2026-11-29)
+### Current status (2026-12-28)
 
-The extraction, live verification and packaging are complete, and all six packages are published on
-npm as `0.1.0`.
+The extraction, live verification and packaging are complete, and the seven packages are published
+on npm: `hypagon-browser`, `hypagon-agent`, `hypagon-electron` and `hypagon-stealth` at `0.2.0`;
+`hypagon-chrome` (first publish), `hypagon-research` and `hypagon-memory` at `0.1.0`.
 
 | Item | State |
 | --- | --- |
@@ -416,11 +419,11 @@ npm as `0.1.0`.
 | M3 research core | complete; Electron research surfaces stay app-side |
 | M4 agent | complete; model client and decision guard stay host-side |
 | M5 memory | complete; native dependency isolated |
-| Unit/package tests | 148/148 |
-| Typechecks | root + all six packages clean |
+| Unit/package tests | 223/223 (`npm run test:sdk`) |
+| Typechecks | root + all seven packages clean |
 | Live suites | browser/stealth, research, JEV, Cortex, Shadow Walk and component signatures pass |
 | Anti-slop, no-local-paths, MCP contract | green |
-| Packaging (`dist` + `.d.ts`, exports, `npm pack`, `publint`) | complete; all six tarballs pass a clean consumer install |
-| Publish to `@hyperbolictonic/*` | complete; `0.1.0` is on npm |
+| Packaging (`dist` + `.d.ts`, exports, `npm pack`) | complete; all seven tarballs pass `pack:sdk` |
+| Publish to `@hyperbolictonic/*` | `browser`/`agent`/`electron`/`stealth` `0.2.0`; `chrome`/`research`/`memory` `0.1.0` |
 
 The host guide for another product is [`docs/SDK.md`](./SDK.md).

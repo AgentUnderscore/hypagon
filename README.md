@@ -79,6 +79,7 @@ and optional local memory.
 | --- | --- |
 | `@hyperbolictonic/hypagon-browser` | `BrowserTarget`, `Primitives`, marks, harvesting, frames, network |
 | `@hyperbolictonic/hypagon-electron` | `ElectronTarget` over a `WebContents` |
+| `@hyperbolictonic/hypagon-chrome` | raw Chrome CDP adapter (`createChromeTarget`, `launchChrome`, `attachToChrome`, CDP policy) |
 | `@hyperbolictonic/hypagon-stealth` | humanised pointer/keyboard, sealed shadow roots, consent shield |
 | `@hyperbolictonic/hypagon-research` | search, crawl, research escalation, citation anchors |
 | `@hyperbolictonic/hypagon-agent` | JEV, sensitive gate, decision helpers, `driveTask` |
@@ -92,14 +93,16 @@ const page = await primitives.observe({ as: 'markdown' });
 await primitives.act({ markId: 3, action: 'click' });
 ```
 
-The packages are published on npm as `0.1.0`:
+The packages are published on npm: `hypagon-browser`, `hypagon-electron`, `hypagon-stealth` and
+`hypagon-agent` at `0.2.0`; `hypagon-chrome`, `hypagon-research` and `hypagon-memory` at `0.1.0`:
 
 ```sh
 npm install @hyperbolictonic/hypagon-browser
 ```
 
-Install only what the host needs; `hypagon-stealth`, `hypagon-electron` and `hypagon-agent` pull in
-`hypagon-browser`. Run `npm run build:sdk` to build all six from this repo. The full host guide,
+Install only what the host needs; `hypagon-stealth`, `hypagon-electron`, `hypagon-chrome` and
+`hypagon-agent` pull in `hypagon-browser`. Run `npm run build:sdk` to build all seven from this repo.
+The full host guide,
 including an Electron `WebContentsView` example and a CDP/Playwright adapter, is in
 [`docs/SDK.md`](./docs/SDK.md).
 

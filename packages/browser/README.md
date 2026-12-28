@@ -95,14 +95,14 @@ adapter, see [`docs/SDK.md`](../../docs/SDK.md).
 
 ## Status
 
-`0.1.0`, published on npm. The package builds to `dist` with `.d.ts` declarations.
+`0.2.0`, published on npm. The package builds to `dist` with `.d.ts` declarations.
 
 ## Build
 
 From the repository root:
 
 ```sh
-npm run build:sdk   # all six packages -> packages/<name>/dist
+npm run build:sdk   # all seven packages -> packages/<name>/dist
 npm run pack:sdk    # build, then verify the real npm pack file list
 ```
 
