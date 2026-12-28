@@ -238,6 +238,29 @@ export function targetBoxScript(locator: TargetLocator): string {
 }
 
 /**
+ * When to use: act({ action: 'select', markId, value }) on a marked native `<select>`.
+ * Choices dispatch input/change so React/Vue listeners see it; shadow-aware mark resolution.
+ */
+export function selectOptionScript(locator: TargetLocator, value: string): string {
+  const wanted = JSON.stringify(String(value));
+  return `(() => {${DEEP_DOM_HELPERS}
+  const el = ${elementExpr(locator)};
+  if (!el) return { ok: false, code: 'STALE_REF', message: 'The select could not be resolved. Re-run observe to refresh refs.' };
+  const select = el.tagName && el.tagName.toLowerCase() === 'select' ? el : kqResolveControl(el);
+  if (!select || select.tagName.toLowerCase() !== 'select') return { ok: false, code: 'NO_TARGET', message: 'The target is not a native <select>.' };
+  const options = Array.from(select.options || []);
+  const wanted = ${wanted};
+  const option = options.find((o) => String(o.value) === wanted && !o.disabled && !(o.parentElement && o.parentElement.disabled))
+    || options.find((o) => String(o.textContent || o.label || '').trim() === wanted && !o.disabled && !(o.parentElement && o.parentElement.disabled));
+  if (!option) return { ok: false, code: 'NO_TARGET', message: 'That option is not available on the select.' };
+  select.value = option.value;
+  select.dispatchEvent(new Event('input', { bubbles: true }));
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return { ok: true, tag: 'select', label: String(option.textContent || option.label || option.value), value: String(option.value) };
+})()`;
+}
+
+/**
  * Typed facts about the control a locator addresses — the same shape as the previous
  * light-DOM probe, but resolved through shadow roots, so a web-component field reports
  * `tag: "input"` (not the host) and its real value length.

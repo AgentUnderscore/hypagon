@@ -9,7 +9,7 @@ import type { WebContents } from 'electron';
 import type { MarksOverlay, MarkItem } from './marks-overlay.js';
 import { electronTargetFor } from '../browser/electron-targets.js';
 import { resolveFrameMark } from '../browser/frame-marks.js';
-import { DEEP_DOM_HELPERS } from '../primitives/dom-targeting.js';
+import { DEEP_DOM_HELPERS, selectOptionScript } from '../primitives/dom-targeting.js';
 import type { HumanizedInputSimulator } from '../telemetry/input-simulator.js';
 import { findSealedControls, type SealedFindOptions, type SealedFindResult } from '../shadow-walk/ax-controls.js';
 import { loadShadowWalkSettings, type ShadowWalkSurface } from '../shadow-walk/settings.js';
@@ -126,6 +126,22 @@ export class MarksSurface {
     return opts.secret
       ? `Focused mark #${markId} and typed ${String(text).length} chars (redacted)`
       : `Focused mark #${markId} and typed "${text}"`;
+  }
+
+  async selectMark(markId: number, value: string): Promise<string> {
+    const wc = this.deps.activeWebContents();
+    this.deps.log('action', `MCP Directive: select_mark(#${markId}, ${JSON.stringify(value)})`);
+    const target = await this.resolveMarkTarget(wc, markId);
+    this.deps.reportActing();
+    const result = await wc
+      .executeJavaScript(selectOptionScript({ markId }, value))
+      .catch((error: any) => ({ ok: false, message: String(error?.message || error) }));
+    this.deps.reportIdle();
+    if (!result?.ok) {
+      throw new Error(result?.message || `Could not select "${value}" on mark #${markId} (${target.mark.tag}).`);
+    }
+    this.deps.bumpRevision();
+    return `Selected "${result.label || value}" on mark #${markId} (${target.mark.tag})`;
   }
 
   /**

@@ -84,3 +84,11 @@ test('the injector script carries the options it was given', () => {
   assert.match(script, /deepOpenRoots/);
   assert.match(script, /"a":7/);
 });
+
+test('the injector script collects native select options', () => {
+  const script = marksInjectorScript({ includeOffscreen: true, deepOpenRoots: true, existingAnchors: {} });
+  assert.match(script, /const optionsOf = \(el\)/);
+  assert.match(script, /tagName\.toLowerCase\(\) !== 'select'/);
+  assert.match(script, /optionsOf\(el\)/);
+  assert.match(script, /\.\.\.\(options \? \{ options \} : \{\}\)/);
+});

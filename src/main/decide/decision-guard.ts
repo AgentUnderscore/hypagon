@@ -20,10 +20,15 @@ import { summarizeQuestions } from './decision-questions.js';
 export interface DecisionGuard {
   /** Minimum confidence for a choice to be accepted (0–1). Omit to accept any confidence. */
   threshold?: number;
-  /** Operations that may be accepted. Default: click, type_text, done, blocked. */
+  /** Operations that may be accepted. Default: click, type_text, select, scroll_up, scroll_down, wait, done, blocked. */
   operations?: string[];
   /** Components offered to the model, with their affordances. Used to reject impossible targets. */
-  components?: Array<{ id: string | number; actions?: string[]; name?: string }>;
+  components?: Array<{
+    id: string | number;
+    actions?: string[];
+    name?: string;
+    options?: Array<{ index?: number; value?: string; label?: string; disabled?: boolean }>;
+  }>;
 }
 
 /** When to use: reading why a decision candidate was eliminated — question, option and reason. */
@@ -56,7 +61,7 @@ export interface GuardedDecision {
   error?: DecisionResult['error'];
 }
 
-const DEFAULT_OPERATIONS = ['click', 'type_text', 'done', 'blocked'];
+const DEFAULT_OPERATIONS = ['click', 'type_text', 'select', 'scroll_up', 'scroll_down', 'wait', 'done', 'blocked'];
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -79,6 +84,52 @@ function optionCount(question: any): number {
   if (Array.isArray(question.options)) return question.options.length;
   if (question.criteria && typeof question.criteria === 'object') return Object.keys(question.criteria).length;
   return 0;
+}
+
+type GuardComponent = NonNullable<DecisionGuard['components']>[number];
+
+/** Validate one select target answer (`componentId:optionIndex`) and return a rejection reason, if any. */
+function selectOptionRejection(chosen: string, componentId: string, optionIndex: string | undefined, component: GuardComponent): string | null {
+  if (optionIndex === undefined || !/^\d+$/.test(optionIndex)) return `select target ${chosen} must be id:optionIndex`;
+  const wanted = Number(optionIndex);
+  const option = component.options?.find((item, index) => (item.index ?? index + 1) === wanted);
+  if (!option) return `option ${wanted} is not offered by component ${componentId}`;
+  if (option.disabled) return `option ${wanted} on component ${componentId} is disabled`;
+  return null;
+}
+
+/** Validate every target answer against the offered components and the chosen operation. */
+function validateTargetAnswers(answers: Record<string, any>, components: GuardComponent[], operation: string | undefined): GuardRejection[] {
+  const rejections: GuardRejection[] = [];
+  for (const [id, answer] of Object.entries(answers || {})) {
+    if (!/target/i.test(id) || !answer || typeof answer !== 'object' || !('choice' in answer)) continue;
+    const chosen = String((answer as any).choice);
+    const [componentId, optionIndex] = chosen.split(':');
+    const component = components.find((c) => String(c.id) === componentId);
+    if (!component) {
+      rejections.push({ question: id, option: chosen, reason: `component ${chosen} was not in the offered list` });
+      continue;
+    }
+    if (operation === 'select' && /select_target/i.test(id)) {
+      const rejection = selectOptionRejection(chosen, componentId, optionIndex, component);
+      if (rejection) {
+        rejections.push({ question: id, option: chosen, reason: rejection });
+        continue;
+      }
+    }
+    if (operation && component.actions && component.actions.length && operation !== 'done' && operation !== 'blocked') {
+      // The operation vocabulary ("type_text") and the affordance vocabulary ("type") differ.
+      const requiredAction = operation === 'type_text' ? 'type' : operation;
+      if (!component.actions.includes(requiredAction)) {
+        rejections.push({
+          question: id,
+          option: chosen,
+          reason: `component ${chosen} does not accept "${operation}" (actions: ${component.actions.join(', ')})`,
+        });
+      }
+    }
+  }
+  return rejections;
 }
 
 /**
@@ -114,26 +165,7 @@ export function validateAnswers(answers: Record<string, any>, guard: DecisionGua
 
   // A target must exist and accept the chosen operation.
   if (guard.components && guard.components.length) {
-    for (const [id, answer] of Object.entries(answers || {})) {
-      if (!/target/i.test(id) || !answer || typeof answer !== 'object' || !('choice' in answer)) continue;
-      const chosen = String((answer as any).choice);
-      const component = guard.components.find((c) => String(c.id) === chosen);
-      if (!component) {
-        rejections.push({ question: id, option: chosen, reason: `component ${chosen} was not in the offered list` });
-        continue;
-      }
-      if (operation && component.actions && component.actions.length && operation !== 'done' && operation !== 'blocked') {
-        // The operation vocabulary ("type_text") and the affordance vocabulary ("type") differ.
-        const requiredAction = operation === 'type_text' ? 'type' : operation;
-        if (!component.actions.includes(requiredAction)) {
-          rejections.push({
-            question: id,
-            option: chosen,
-            reason: `component ${chosen} does not accept "${operation}" (actions: ${component.actions.join(', ')})`,
-          });
-        }
-      }
-    }
+    rejections.push(...validateTargetAnswers(answers, guard.components, operation));
   }
 
   // Contradiction: a terminal operation has nothing to act on.

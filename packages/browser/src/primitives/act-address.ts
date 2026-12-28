@@ -12,7 +12,7 @@ import { ActTarget } from './act-target.ts';
 
 /** The addressing decision `act` makes once, before it touches the page. */
 export interface ActPlan {
-  action: 'click' | 'type' | 'hover' | 'press' | 'focus';
+  action: 'click' | 'type' | 'hover' | 'press' | 'focus' | 'select' | 'scroll';
   hasMark: boolean;
   markId?: number;
   selector?: string;
@@ -23,6 +23,8 @@ export interface ActPlan {
   py?: number;
   targetText?: string;
   sealedToken?: string;
+  selectValue?: string;
+  deltaY?: number;
   secret: boolean;
   shownText: string;
   logLine: string;
@@ -58,7 +60,7 @@ export class ActAddressResolver {
    */
   async resolve(opts: ActOptions, plan: ActPlan): Promise<ResolvedAddress> {
     const resolved: ResolvedAddress = { center: null, address: '', target: null };
-    if (plan.action === 'press') return resolved;
+    if (plan.action === 'press' || plan.action === 'scroll') return resolved;
     if (plan.hasMark) return this.byMark(plan, opts);
     if (plan.hasText) return this.byText(opts, plan);
     if (plan.selector) return this.bySelector(plan);
