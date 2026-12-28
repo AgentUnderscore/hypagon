@@ -102,3 +102,7 @@ This slice does **not** add a `BrowseTarget` abstraction or a provider switch fo
 the REST `browse` family. It switches the primitives backend only. If the `browse`
 route family is moved onto the engine later, that switch belongs with the route
 scoping work, not here.
+
+For the status of the upstream browse-extension integration (issue #495), what
+exists on our side and what remains, see
+[`BROWSE_INTEGRATION.md`](./BROWSE_INTEGRATION.md).

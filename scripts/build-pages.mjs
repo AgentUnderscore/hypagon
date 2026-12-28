@@ -12,6 +12,7 @@ const pageDocs = [
   'CHANGELOG.md',
   'docs/README.md',
   'docs/ANYAPI-INTEGRATION.md',
+  'docs/BROWSE_INTEGRATION.md',
   'docs/BUILDING.md',
   'docs/CODEBASE.md',
   'docs/CONTROL_LAYER.md',
