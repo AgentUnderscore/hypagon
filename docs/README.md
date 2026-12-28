@@ -27,6 +27,7 @@ handoffs are intentionally not published here; links to them go back to the repo
 ## Hypagon Browser
 
 - [Real browser sessions](./REAL_BROWSER_SESSIONS.html) — independent Chrome/CDP, extension sync, cookie fidelity and effort.
+- [Browse extension integration](./BROWSE_INTEGRATION.html) — upstream CDP bridge request (#495), current Chrome adapter status and the next step for a `BrowseTarget`.
 - [Extraction and reuse map](./EXTRACTION_MAP.html) — reusable modules, target packages and the extraction waves.
 
 - [Architecture](./CODEBASE.html) — system maps, call paths and subsystem findings.
