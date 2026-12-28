@@ -242,7 +242,7 @@ Use **`electron-updater`** (6.x). It reads the `latest*.yml` feed that electron-
 download against the sha512 in that file.
 
 ```json
-"publish": [{ "provider": "github", "owner": "hyperbolictonic", "repo": "hypagon" }]
+"publish": [{ "provider": "github", "owner": "AgentUnderscore", "repo": "hypagon" }]
 ```
 
 ```ts

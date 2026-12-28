@@ -16,15 +16,15 @@ to use and give short, exact recipes.
 Install from the raw GitHub URLs:
 
 ```bash
-hermes skills install https://raw.githubusercontent.com/hyperbolictonic/hypagon/main/skills/hb-browser/SKILL.md
-hermes skills install https://raw.githubusercontent.com/hyperbolictonic/hypagon/main/skills/hb-wrap/SKILL.md
+hermes skills install https://raw.githubusercontent.com/AgentUnderscore/hypagon/main/skills/hb-browser/SKILL.md
+hermes skills install https://raw.githubusercontent.com/AgentUnderscore/hypagon/main/skills/hb-wrap/SKILL.md
 ```
 
 With the Skills CLI:
 
 ```bash
-npx skills add hyperbolictonic/hypagon --skill hb-browser
-npx skills add hyperbolictonic/hypagon --skill hb-wrap
+npx skills add AgentUnderscore/hypagon --skill hb-browser
+npx skills add AgentUnderscore/hypagon --skill hb-wrap
 ```
 
 For a non-interactive global install, add `-g -y`.

@@ -6,7 +6,7 @@
   "publish": [
     {
       "provider": "github",
-      "owner": "hyperbolictonic",
+      "owner": "AgentUnderscore",
       "repo": "hypagon",
       "releaseType": "release"
     }

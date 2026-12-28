@@ -35,12 +35,12 @@
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hyperbolictonic/hypagon.git",
+    "url": "git+https://github.com/AgentUnderscore/hypagon.git",
     "directory": "packages/chrome"
   },
-  "homepage": "https://github.com/hyperbolictonic/hypagon#readme",
+  "homepage": "https://github.com/AgentUnderscore/hypagon#readme",
   "bugs": {
-    "url": "https://github.com/hyperbolictonic/hypagon/issues"
+    "url": "https://github.com/AgentUnderscore/hypagon/issues"
   },
   "publishConfig": {
     "access": "public"
