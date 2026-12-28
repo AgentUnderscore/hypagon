@@ -1,5 +1,5 @@
 /**
- * act(): one intent model — click / type / hover / press / focus — that returns a
+ * act(): one intent model — click / type / hover / press / focus / select / scroll — that returns a
  * delta, an honest typing verdict and, optionally, an awaited readiness check.
  *
  * Why a module: this was the largest function in the primitives (277 lines). It is
@@ -45,7 +45,10 @@ export class ActController {
     const plan = this.plan(opts);
     const startedAt = Date.now();
     const before = actSnapshot(this.deps.host);
-    const resolved = await this.resolveAddress(opts, plan);
+    const resolved =
+      plan.action === 'scroll'
+        ? { center: null, address: 'page', target: null }
+        : await this.resolveAddress(opts, plan);
 
     if (opts.dryRun) {
       return {
@@ -56,6 +59,8 @@ export class ActController {
         address: resolved.address,
         target: resolved.target,
         wouldType: plan.action === 'type' ? plan.shownText : undefined,
+        wouldSelect: plan.action === 'select' ? plan.selectValue : undefined,
+        deltaY: plan.action === 'scroll' ? plan.deltaY : undefined,
       };
     }
 
@@ -82,11 +87,23 @@ export class ActController {
     const sealedToken = opts.sealedToken ? String(opts.sealedToken) : undefined;
     const hasSealedToken = !!sealedToken;
 
-    if (action !== 'press' && !hasMark && !selector && !hasCoords && !hasText && !hasSealedToken) {
+    if (action !== 'press' && action !== 'scroll' && !hasMark && !selector && !hasCoords && !hasText && !hasSealedToken) {
       throw new PrimitiveError(
         'BAD_REQUEST',
-        'act needs a target: mark_id, selector, x+y, target_text, or sealed_token (only action="press" is targetless)',
+        'act needs a target: mark_id, selector, x+y, target_text, or sealed_token (only action="press"/"scroll" are targetless)',
       );
+    }
+    if (action === 'select') {
+      if (typeof opts.value !== 'string' || opts.value.length === 0) {
+        throw new PrimitiveError('BAD_REQUEST', 'action="select" needs value: the option value or visible label to choose.');
+      }
+      if (!hasMark) {
+        throw new PrimitiveError('BAD_REQUEST', 'action="select" needs mark_id: addresses a marked native <select>.');
+      }
+    }
+    const deltaY = action === 'scroll' ? Number(opts.deltaY ?? 560) : undefined;
+    if (deltaY !== undefined && (!Number.isFinite(deltaY) || deltaY === 0)) {
+      throw new PrimitiveError('BAD_REQUEST', 'action="scroll" needs a non-zero numeric deltaY.');
     }
 
     const markId = hasMark ? Number(opts.markId) : undefined;
@@ -106,9 +123,11 @@ export class ActController {
       py,
       targetText,
       sealedToken,
+      selectValue: action === 'select' ? String(opts.value) : undefined,
+      deltaY,
       secret,
       shownText,
-      logLine: `MCP Directive: act(${action}, ${logTarget || '(targetless)'}${action === 'type' ? `, "${shownText}"` : action === 'press' ? `, "${opts.text || ''}"` : ''}${action === 'type' && opts.clearFirst ? ', clear_first' : ''})`,
+      logLine: `MCP Directive: act(${action}, ${logTarget || '(targetless)'}${action === 'type' ? `, "${shownText}"` : action === 'press' ? `, "${opts.text || ''}"` : action === 'select' ? `, ${JSON.stringify(opts.value)}` : action === 'scroll' ? `, ${deltaY}px` : ''}${action === 'type' && opts.clearFirst ? ', clear_first' : ''})`,
     };
   }
 
@@ -133,6 +152,21 @@ export class ActController {
         return null;
       case 'press':
         await host.pressKey(String(opts.text || 'Enter'));
+        return null;
+      case 'scroll':
+        if (!host.scrollBy) {
+          throw new PrimitiveError('NOT_SUPPORTED', 'This host does not support scroll.');
+        }
+        await host.scrollBy(plan.deltaY!);
+        return null;
+      case 'select':
+        if (!plan.hasMark) {
+          throw new PrimitiveError('BAD_REQUEST', 'action="select" needs mark_id.');
+        }
+        if (!host.selectMark) {
+          throw new PrimitiveError('NOT_SUPPORTED', 'This host does not support selecting options.');
+        }
+        await host.selectMark(plan.markId!, plan.selectValue!);
         return null;
       case 'type': {
         const text = String(opts.text ?? '');

@@ -156,6 +156,8 @@ const ROUTES: Record<string, PrimitiveHandler> = {
       y,
       action: body?.action || 'click',
       text: body?.text !== undefined ? String(body.text) : undefined,
+      value: body?.value !== undefined ? String(body.value) : undefined,
+      deltaY: body?.delta_y !== undefined ? Number(body.delta_y) : body?.deltaY !== undefined ? Number(body.deltaY) : undefined,
       secret: body?.secret === true,
       clearFirst: body?.clear_first === true || body?.clearFirst === true,
       await: Array.isArray(body?.await) ? body.await : Array.isArray(body?.await_conditions) ? body.await_conditions : undefined,

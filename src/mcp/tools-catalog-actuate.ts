@@ -73,11 +73,11 @@ export const ACTUATE_TOOLS: ToolCatalogItem[] = [
 {
     name: 'act',
     description:
-      'Click, focus, hover, type into, or press on one page target. Address the target by: mark_id (preferred - a Set-of-Marks badge, resilient to layout shifts), a CSS selector, x/y viewport coordinates, or target_text for controls with no semantics (React cards: a div with a handler three levels up, no role/href/onclick). ' +
+      'Click, focus, hover, type into, select an option, scroll, or press on one page target. Address the target by: mark_id (preferred - a Set-of-Marks badge, resilient to layout shifts), a CSS selector, x/y viewport coordinates, or target_text for controls with no semantics (React cards: a div with a handler three levels up, no role/href/onclick). ' +
       'Selectors resolve through open shadow roots and, for a custom-element host, to the control a mouse would actually hit — so `#email` or `my-text-input` reaches the real <input>, not the host wrapper. ' +
-      'Returns a before/after delta; pass await_conditions to do "act then wait" in one round trip, and dry_run=true to resolve the target without acting. secret=true redacts typed text from logs. For action="type", pass clear_first=true on a pre-filled field so the value is REPLACED (select-all + delete) rather than appended to. action="press" needs no target. ' +
+      'Returns a before/after delta; pass await_conditions to do "act then wait" in one round trip, and dry_run=true to resolve the target without acting. secret=true redacts typed text from logs. For action="type", pass clear_first=true on a pre-filled field so the value is REPLACED (select-all + delete) rather than appended to. action="select" uses mark_id plus value (option value or label). action="press" and action="scroll" (delta_y) need no target. ' +
       'Typing is VERIFIED: the control\'s value is read before and after, and if nothing changed the result is ok:false with error.code "TYPE_NO_EFFECT", a `typing` evidence object (key counts, value lengths — never the text) and a hint that distinguishes "input never arrived" (focus/window) from "the control rejects synthetic input" (one-time-code/OTP → request_human_intervention). ' +
-      'Use action="fill" with a fields map to fill several controls in one call. NOT for navigation (use navigate_to) or scrolling (use scroll_page). ' +
+      'Use action="fill" with a fields map to fill several controls in one call. NOT for navigation (use navigate_to); scroll_page remains available for organic inertial scrolling. ' +
       'HUMAN_IN_PROGRESS means a person just used the browser: synthetic input is paused for a short quiet window. Do not retry in a loop — poll /human/status, wait for idle, then re-observe. ' +
       'Choosing the target is a separate job: when a decision model is configured AND two or more controls plausibly match, prefer observe(as:"components") -> decide -> act(mark_id); when exactly one control matches, find/act is faster and deterministic.',
     parameters: {
@@ -90,8 +90,10 @@ export const ACTUATE_TOOLS: ToolCatalogItem[] = [
       }),
       target_text: z.string().optional().describe('Anchor by visible text when the control has no semantics (React card divs, handler-only elements). Resolves the deepest visible element containing the text; refuses when more than one match is ambiguous'),
       sealed_token: z.string().optional().describe('Opaque token from find(sealed:true); scrolls/re-measures the sealed control before acting'),
-      action: z.enum(['click', 'focus', 'hover', 'type', 'press', 'fill']).default('click').describe('Action to perform (default: "click")'),
+      action: z.enum(['click', 'focus', 'hover', 'type', 'press', 'select', 'scroll', 'fill']).default('click').describe('Action to perform (default: "click")'),
       text: z.string().optional().describe('Text for action="type"; key name for action="press" (e.g. "Enter")'),
+      value: z.string().optional().describe('For action="select": option value or visible label to choose on a marked native <select>'),
+      delta_y: z.coerce.number().optional().describe('For action="scroll": vertical wheel delta in CSS pixels (positive scrolls down; default 560)'),
       fields: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])).optional().describe('For action="fill": map of CSS selectors to values'),
       submit_selector: z.string().optional().describe('For action="fill": optional submit button selector'),
       secret: z.coerce.boolean().optional().default(false).describe('Redact typed text from logs'),
@@ -114,6 +116,8 @@ export const ACTUATE_TOOLS: ToolCatalogItem[] = [
           y: args?.y,
           action: args?.action || 'click',
           text: args?.text !== undefined ? String(args.text) : undefined,
+          value: args?.value !== undefined ? String(args.value) : undefined,
+          delta_y: args?.delta_y !== undefined ? Number(args.delta_y) : undefined,
           secret: args?.secret === true,
           clear_first: args?.clear_first === true,
           await: args?.await_conditions,

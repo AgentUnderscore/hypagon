@@ -12,10 +12,14 @@ import type { DriveOptions, DriveResult } from '../../../packages/agent/src/driv
 export type {
   DriveDecide,
   DriveDecisionRequest,
+  DriveElement,
+  DriveOption,
   DriveOptions,
   DriveResult,
   DriveStatus,
   DriveStep,
+  DriveTextGenerator,
+  DriveTextRequest,
 } from '../../../packages/agent/src/drive/driver.ts';
 
 /** When to use: the drive route — run the loop with the app's decision guard. */

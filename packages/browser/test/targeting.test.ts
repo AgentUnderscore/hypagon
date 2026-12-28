@@ -7,7 +7,7 @@ import {
   controlFactsExpression,
 } from '../src/primitives/control-facts.ts';
 import { addressedFrameControls } from '../src/primitives/frame-controls.ts';
-import { elementExpr, targetBoxScript } from '../src/primitives/dom-targeting.ts';
+import { elementExpr, selectOptionScript, targetBoxScript } from '../src/primitives/dom-targeting.ts';
 import {
   componentsText,
   markLine,
@@ -104,6 +104,14 @@ test('elementExpr resolves each locator shape', () => {
 test('targetBoxScript scrolls a selector target but not an explicit point', () => {
   assert.match(targetBoxScript({ selector: '#email' }), /scrollIntoView/);
   assert.doesNotMatch(targetBoxScript({ point: { x: 1, y: 2 } }), /scrollIntoView/);
+});
+
+test('selectOptionScript targets a mark and dispatches input and change', () => {
+  const script = selectOptionScript({ markId: 4 }, 'biz');
+  assert.match(script, /kqDeep\('\[data-mark-id="4"\]'\)/);
+  assert.match(script, /"biz"/);
+  assert.match(script, /dispatchEvent\(new Event\('input'/);
+  assert.match(script, /dispatchEvent\(new Event\('change'/);
 });
 
 test('formatMark renders the badge, value and state', () => {

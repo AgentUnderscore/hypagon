@@ -8,6 +8,16 @@
 import type { WaitCondition } from './options.ts';
 import type { ComponentSurface } from '../shadow-walk/component-signature.ts';
 
+/** When to use: one selectable option of a marked native `<select>` control. */
+export interface MarkOption {
+  /** 1-based option index in the source select element. */
+  index: number;
+  label: string;
+  value: string;
+  selected?: boolean;
+  disabled?: boolean;
+}
+
 /** When to use: one mark row a host returns from injectMarks/getMarks. */
 export interface HostMark {
   id: number;
@@ -21,6 +31,8 @@ export interface HostMark {
   value?: string;
   /** What can be done with this component: click | type | select. Empty when disabled. */
   actions?: string[];
+  /** Native `<select>` options, when the marked element is a select. */
+  options?: MarkOption[];
   /** Nearest landmark: header | nav | main | aside | footer | form | dialog | page. */
   region?: string;
   /** Accessible name of that landmark, when it has one. */
@@ -255,6 +267,10 @@ export interface PrimitivesHost {
   getMarkTarget(id: number): Promise<{ mark: HostMark; currentCenter: { x: number; y: number } } | null>;
   clickMark(id: number): Promise<string>;
   typeMark(id: number, text: string, opts?: { secret?: boolean; clearFirst?: boolean }): Promise<string>;
+  /** Choose one native `<select>` option by its value (or visible label) on a mark. */
+  selectMark?(id: number, value: string): Promise<string>;
+  /** Scroll the active page by a vertical wheel delta (positive scrolls down). */
+  scrollBy?(deltaY: number): Promise<string>;
   /** Closed-shadow-root discovery. Optional so test hosts can omit the CDP surface. */
   findSealed?(opts: SealedFindOptions): Promise<SealedFindResult>;
   /** Whether component signatures may be attached to find/observe results. */
@@ -384,8 +400,12 @@ export interface ActOptions {
   targetText?: string;
   sealedToken?: string;
   targetExact?: boolean;
-  action: 'click' | 'type' | 'hover' | 'press' | 'focus';
+  action: 'click' | 'type' | 'hover' | 'press' | 'focus' | 'select' | 'scroll';
   text?: string;
+  /** For action="select": the option value (or visible label) on a marked native `<select>`. */
+  value?: string;
+  /** For action="scroll": vertical wheel delta in CSS pixels (positive scrolls down). */
+  deltaY?: number;
   secret?: boolean;
   clearFirst?: boolean;
   await?: WaitCondition[];
