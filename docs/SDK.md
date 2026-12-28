@@ -1,6 +1,6 @@
 # Using the Hypagon SDK in another product
 
-**Status:** implementation guide · **Packages:** `0.1.0` on npm · **Publishing:** live
+**Status:** implementation guide · **Packages:** `browser`/`agent`/`electron`/`stealth` `0.2.0`, `chrome`/`research`/`memory` `0.1.0` on npm · **Publishing:** live
 
 Hypagon Gateway is the first host of a portable browser SDK. The core packages do not open a window,
 and only `hypagon-electron` imports Electron (types only). A host supplies one page driver,
@@ -42,6 +42,7 @@ The host owns the view, the session, the model and the policy. The SDK owns the 
 | --- | --- | --- |
 | `@hyperbolictonic/hypagon-browser` | `BrowserTarget`, `Primitives`, marks, harvesting, frames, network | pure JS (Readability, Turndown, jsdom) |
 | `@hyperbolictonic/hypagon-electron` | `ElectronTarget` over a `WebContents` | optional peer `electron` |
+| `@hyperbolictonic/hypagon-chrome` | `createChromeTarget`, `CdpConnection`, `launchChrome`, `attachToChrome`, governed CDP policy | pure JS; speaks CDP over a loopback WebSocket |
 | `@hyperbolictonic/hypagon-stealth` | humanised input, profile pacing, sealed targets, consent shield | pure; sends CDP through the target |
 | `@hyperbolictonic/hypagon-research` | `SearchHub`, `Crawler`, `Researcher`, citation anchors | ports for pages and fetch; `hypagon-scrap` for anchors |
 | `@hyperbolictonic/hypagon-agent` | JEV, sensitive gate, decision helpers, `driveTask` | pure; ports for harvest and decide |
@@ -51,21 +52,24 @@ Install only what the host can run. A headless host can skip `hypagon-electron`;
 memory can skip `hypagon-memory` and its native dependency. `hypagon-research` brings
 `hypagon-scrap` (a libxml2 binding) for citation matching, so it is not a zero-native install either.
 
-**Import order:** `browser` is the base. `stealth`, `research` and `agent` sit on it. `electron` and
-`memory` are adapters/storage and are optional.
+**Import order:** `browser` is the base. `stealth`, `research` and `agent` sit on it, and `chrome`
+is a target adapter beside `electron`. `electron`, `chrome` and `memory` are adapters/storage and
+are optional.
 
 ---
 
 ## 3. Install and import status
 
-The six packages are **published on npm as `0.1.0`**:
+The seven packages are **published on npm**: `hypagon-browser`, `hypagon-agent`,
+`hypagon-electron` and `hypagon-stealth` at `0.2.0`; `hypagon-chrome` (first publish) and
+`hypagon-research`/`hypagon-memory` at `0.1.0`.
 
 ```sh
 npm install @hyperbolictonic/hypagon-browser
 ```
 
-Install only the packages the host needs. `hypagon-stealth`, `hypagon-electron` and
-`hypagon-agent` declare `hypagon-browser`; `hypagon-research` and `hypagon-memory` are optional.
+Install only the packages the host needs. `hypagon-stealth`, `hypagon-electron`, `hypagon-chrome`
+and `hypagon-agent` declare `hypagon-browser`; `hypagon-research` and `hypagon-memory` are optional.
 
 1. **In another repository:** normal package imports, for example
    `import { Primitives } from '@hyperbolictonic/hypagon-browser'`.
@@ -73,7 +77,7 @@ Install only the packages the host needs. `hypagon-stealth`, `hypagon-electron` 
    run by Node's type stripping (`node --test`, Node 22.18+). The app has re-export shims under
    `src/main/*`, a Vite alias for the package names, and a small Node loader for the source tests.
 3. **Build locally:** `npm run build:sdk` emits `packages/<name>/dist` with declarations.
-   `npm run pack:sdk` builds all six and checks the real `npm pack --dry-run` file list.
+   `npm run pack:sdk` builds all seven and checks the real `npm pack --dry-run` file list.
 
 The cross-package runtime imports are package specifiers in the built output, not relative paths
 into another package's `src`. The build rewrites them, so a consumer can install `hypagon-stealth`
@@ -283,6 +287,11 @@ What each branch needs:
   session per page and one `BrowserTarget` per page.
 - **Remote CDP:** keep the connection authenticated and bound to loopback or an encrypted tunnel.
   The SDK does not add transport security.
+
+`@hyperbolictonic/hypagon-chrome` is the ready-made raw CDP adapter for this host shape:
+`createChromeTarget` implements `BrowserTarget` over one flattened page session, with
+`launchChrome`, `attachToChrome`, `discoverChrome` and a `CdpPolicy` (`applyPolicy`,
+`governedSend`, `isOriginAllowed`, `redactCdpEvent`). See [`packages/chrome/README.md`](../packages/chrome/README.md).
 
 `kind` is informational, but use the honest value: logs and diagnostics group by it.
 
@@ -631,6 +640,7 @@ The SDK tests run under plain `node --test` with type stripping:
 ```sh
 npm run typecheck:browser
 npm run typecheck:electron
+npm run typecheck:chrome
 npm run typecheck:stealth
 npm run typecheck:research
 npm run typecheck:agent
@@ -664,10 +674,12 @@ a harvested page. The app's live suites are the reference for coverage.
 ## 16. What is still moving
 
 - **Packaging and publication are done.** Each package builds to `dist` with `.d.ts`, has
-  `main`/`types` and an `exports` map, ships only `dist` + `README.md`, and is published on npm as
-  `0.1.0`. Cross-package imports are package specifiers in the built output.
-- **Versions:** all six packages are `0.1.0`. Treat the API as pre-1.0 until a consumer has used it
-  through the published package names.
+  `main`/`types` and an `exports` map, ships only `dist` + `README.md`, and is published on npm.
+  Cross-package imports are package specifiers in the built output.
+- **Versions:** `hypagon-browser`, `hypagon-agent`, `hypagon-electron` and `hypagon-stealth` are
+  `0.2.0`; `hypagon-chrome` is at its first publish `0.1.0`, and `hypagon-research` /
+  `hypagon-memory` are `0.1.0`. Treat the API as pre-1.0 until a consumer has used it through the
+  published package names.
 - **Electron research surfaces:** detached view, hand-off, LLM surface and settings stay app-side.
   The portable research core is already in `hypagon-research`.
 - **Model clients:** never part of the SDK. The decision model, LLM surface and embeddings provider

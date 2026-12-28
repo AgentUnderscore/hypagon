@@ -1,6 +1,6 @@
 {
   "name": "@hyperbolictonic/hypagon-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Portable agent layer for Hypagon: the JEV read funnel, depth store, sensitive-gate policy and decision helpers.",
   "type": "module",
@@ -21,7 +21,7 @@
     "build": "node ../../scripts/build-sdk.mjs agent"
   },
   "dependencies": {
-    "@hyperbolictonic/hypagon-browser": "0.1.0"
+    "@hyperbolictonic/hypagon-browser": "0.2.0"
   },
   "engines": {
     "node": ">=22.18"

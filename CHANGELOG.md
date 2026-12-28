@@ -18,15 +18,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### SDK release 0.2.0 (2026-12-28)
 
-- **The six SDK packages now build and pack.** `npm run build:sdk` emits `packages/<name>/dist` with
-  `.js` and `.d.ts`; `npm run pack:sdk` also checks the real `npm pack` file list. Cross-package
-  imports are package specifiers in the built output, so `hypagon-stealth` depends on
+#### Added
+
+- **New package `@hyperbolictonic/hypagon-chrome` (first publish, `0.1.0`).** The raw Chrome DevTools
+  Protocol `BrowserTarget` adapter with no Playwright/Puppeteer dependency: `connect`,
+  `CdpConnection`, `createChromeTarget`, `createPageTarget`, `launchChrome`, `attachToChrome`,
+  `discoverChrome`, plus the CDP policy hooks `applyPolicy`, `governedSend`, `isOriginAllowed` and
+  `redactCdpEvent`. See `packages/chrome/README.md`.
+- **Transport capability descriptor on the target seam.** `BrowserTarget.capabilities?` carries a
+  `BrowserCapabilities` object (`rawCommands`, `isolatedWorld`, `frameSessions`, `networkEvents`,
+  `inputDispatch`, `screenshots`, `cookies`, `refusedMethods`), with `FULL_CAPABILITIES` exported
+  for unrestricted transports. Shared CDP helpers `dispatchCdpInput` and `pngSize` are now exported
+  from `hypagon-browser`.
+- **`act` gains `select` and `scroll`.** `act({ action: 'select', markId, value })` chooses a
+  native `<select>` option (by value or visible label); `act({ action: 'scroll', deltaY })` sends a
+  vertical wheel delta. Marks and `observe(as: 'components')` now report `options` (`MarkOption[]`)
+  for native selects, and `PrimitivesHost` gains optional `selectMark` / `scrollBy` hooks.
+- **Drive supports select, scroll and a text helper.** `driveTask` offers `select` (choices as
+  `id:optionIndex`), `scroll_up`, `scroll_down` and `wait`, accepts an optional `generateText` port
+  for `type_text` values, and carries the indexed `elements` list and recent `history` in each
+  decision request.
+- **Stealth host can run read-only.** `readOnly: true` on `createHumanizedBrowserHost` /
+  `createHumanizedBrowserTools` builds the host without a pointer/keyboard port: observe, find,
+  read and evaluate work; actions report `NOT_SUPPORTED`.
+
+#### Changed
+
+- **SDK versions bumped:** `hypagon-browser`, `hypagon-agent`, `hypagon-electron` and
+  `hypagon-stealth` move to `0.2.0`; the dependent packages declare `hypagon-browser` `0.2.0`.
+  `hypagon-chrome` publishes first at `0.1.0`; `hypagon-research` and `hypagon-memory` stay at
+  `0.1.0`.
+- `ElectronTarget` reports `capabilities: FULL_CAPABILITIES` and shares the browser package's CDP
+  input and PNG-size helpers.
+- `driveTask` validates operation/target answers against the offered heads before acting, labels
+  page text as untrusted data and carries recent actions in the state block.
+- **Repository moved to `AgentUnderscore/hypagon`** (PR #40); package `repository`/`homepage`/`bugs`
+  metadata and docs reference the new owner.
+- **The seven SDK packages now build and pack.** `npm run build:sdk` emits `packages/<name>/dist`
+  with `.js` and `.d.ts`; `npm run pack:sdk` also checks the real `npm pack` file list.
+  Cross-package imports are package specifiers in the built output, so `hypagon-stealth` depends on
   `hypagon-browser` instead of reaching into its `src`.
 - The app resolves the package names through Vite aliases and the source tests through a small Node
   loader. No app behaviour changes.
-- All six tarballs pass `publint` and a clean consumer install, and `0.1.0` is published on npm.
+- All seven tarballs pass the `npm run pack:sdk` check on the real `npm pack` file list. `0.1.0`
+  was the initial publish of browser/electron/stealth/research/agent/memory; this release publishes
+  browser/agent/electron/stealth at `0.2.0` and `chrome` for the first time at `0.1.0`.
+- Docs (`docs/SDK.md`, `docs/BUILDING.md`, `docs/EXTRACTION_MAP.md`, `README.md` and package READMEs)
+  describe seven packages and the current per-package versions; CI typechecks all seven, including
+  a new `Chrome package types` step.
+
+#### Fixed
+
+- **`about:srcdoc` frames are evaluated** instead of being skipped as blank, so inline `srcdoc`
+  documents and their controls are discoverable.
+- **Offscreen marks are scrolled into view before acting.** `act` and the host re-resolve a mark's
+  live viewport centre through the scrolling target box instead of clicking the stale last-scan
+  coordinate.
+- **Stale target refs recover in `driveTask`.** `STALE_REF` and `NO_TARGET` re-observe and
+  re-decide up to `maxStaleRetries` (default 2), and a generated field value survives the retry when
+  the helper input is unchanged.
 
 ## [2.5.0] - 2026-11-29
 

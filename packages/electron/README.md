@@ -44,7 +44,7 @@ For a complete host guide, including a `WebContentsView` example, see
 
 ## Status
 
-`0.1.0`, published on npm. The publishable build is `dist` + `.d.ts`; run `npm run build:sdk` from
+`0.2.0`, published on npm. The publishable build is `dist` + `.d.ts`; run `npm run build:sdk` from
 the repository root when building from source.
 
 ## Scripts

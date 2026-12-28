@@ -64,8 +64,9 @@ Naming: keep `artifactName` explicit so the updater and humans agree — e.g.
 
 ### SDK packages
 
-The app also builds the six `@hyperbolictonic/hypagon-*` packages, but they are **not** part of the
-installer artefact. They are published on npm as `0.1.0`.
+The app also builds the seven `@hyperbolictonic/hypagon-*` packages, but they are **not** part of
+the installer artefact. As of 2026-12-28 they are published on npm as `0.2.0` (`browser`, `agent`,
+`electron`, `stealth`) and `0.1.0` (`chrome`, `research`, `memory`).
 
 ```sh
 npm run build:sdk   # tsc per package -> packages/<name>/dist (js + d.ts)

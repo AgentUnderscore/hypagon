@@ -46,6 +46,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@hyperbolictonic/hypagon-browser": "0.1.0"
+    "@hyperbolictonic/hypagon-browser": "0.2.0"
   }
 }

@@ -64,7 +64,7 @@ For a complete host guide, including the profile, metrics and sealed options, se
 
 ## Status
 
-`0.1.0`, published on npm. M2 is complete here: movement, key tables, ghost cursor,
+`0.2.0`, published on npm. M2 is complete here: movement, key tables, ghost cursor,
 human-activity detection, profile pacing, the pointer/keyboard driver, the host
 fingerprint, the consent-wall breaker and sealed (closed shadow root) discovery
 (scan, measure, cache/rate limit, tokens). The app keeps its `WebContents` adapters

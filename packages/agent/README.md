@@ -54,7 +54,7 @@ exhausted candidates, a failed action, a missing typed value or the step cap.
 
 ## Status
 
-`0.1.0`, published on npm. Extracted from the Hypagon Gateway app. The app keeps its model client and decision
+`0.2.0`, published on npm. Extracted from the Hypagon Gateway app. The app keeps its model client and decision
 guard, and supplies `decideGuarded` to `driveTask` through a shim; the JEV controller and the drive
 loop are portable.
 
